@@ -30,10 +30,11 @@ func ImportRecipe(r formats.Recipe) (formats.Recipe, error) {
 	}
 
 	pr := &Recipe{
-		filename: formats.WithoutExt(r.Filename()),
-		UID:      uid,
-		Title:    ir.DisplayTitle(),
-		// TODO: Source / SourceURL
+		filename:    formats.WithoutExt(r.Filename()),
+		UID:         uid,
+		Title:       ir.DisplayTitle(),
+		Source:      ir.Source.Name,
+		SourceURL:   ir.Source.URI,
 		Description: ir.Description,
 		Notes:       ir.Notes,
 		Ingredients: formats.IngredientsToSectioned(ir.Ingredients),

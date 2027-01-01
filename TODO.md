@@ -12,5 +12,5 @@ Once that exists, surface each of these known losses through it:
 - [ ] Paprika import keeps only the first image in `photo_data` — tag any further images as dropped.
 - [ ] Paprika `image_url` is now fetched when `--network` is set; when it isn't, tag it as an unresolved remote image (lossy-transfer).
 - [ ] Paprika `categories` are treated as plain name strings, whereas the Paprika cloud API uses category UUIDs — tag the ambiguity.
-- [ ] Paprika-only fields with no interchange equivalent (`nutritional_info`, `source`, `source_url`, `rating`, `difficulty`) are dropped on cross-format conversion — tag them.
+- [ ] Paprika-only fields with no interchange equivalent (`nutritional_info`, `rating`, `difficulty`) are dropped on cross-format conversion — tag them.
 - [ ] Mela drops `link` and `nutrition` when exporting to the interchange format — tag them.

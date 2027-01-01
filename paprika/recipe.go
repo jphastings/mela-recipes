@@ -14,7 +14,7 @@ var _ formats.Recipe = (*Recipe)(nil)
 
 // Recipe is a Paprika Recipe Manager recipe. On disk it is gzip-compressed JSON
 // (a .paprikarecipe file, or one entry within a .paprikarecipes zip). Fields the
-// interchange format can't represent (nutrition, source, rating, …) are kept so
+// interchange format can't represent (nutrition, rating, …) are kept so
 // they survive Paprika→Paprika round-trips.
 type Recipe struct {
 	filename string `json:"-"`

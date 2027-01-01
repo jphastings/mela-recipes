@@ -284,6 +284,43 @@ func TestExportSections(t *testing.T) {
 	}
 }
 
+func TestSourceRoundTrip(t *testing.T) {
+	for _, source := range []formats.Source{
+		{Name: "Kitchen notes", URI: "https://example.invalid/soup?a=1&b=2#method"},
+		{Name: "Family cookbook"},
+		{URI: "urn:isbn:9783161484100"},
+		{},
+	} {
+		ir := formats.NewInterchangeRecipe()
+		ir.Title = "Soup"
+		ir.Source = source
+		recipe, err := paprika.ImportRecipe(ir)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var buf bytes.Buffer
+		if err := recipe.Marshal(&buf); err != nil {
+			t.Fatal(err)
+		}
+		parsed, err := paprika.ParseRecipeStream(&buf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if parsed.Source != source.Name || parsed.SourceURL != source.URI {
+			t.Errorf("Paprika source: want %+v, got %q and %q", source, parsed.Source, parsed.SourceURL)
+		}
+
+		exported, err := parsed.Export()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if exported.Source != source {
+			t.Errorf("exported source: want %+v, got %+v", source, exported.Source)
+		}
+	}
+}
+
 func TestStandardizeBookFromNotes(t *testing.T) {
 	tests := []struct {
 		name      string

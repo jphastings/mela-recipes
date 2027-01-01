@@ -28,19 +28,27 @@ Saved 'A title' to '/output/path/example.com/a-title.melarecipe'
 
 ```go global
 // import github.com/jphastings/recipes/mela
-// import github.com/jphastings/recipes/recipecommon
+// import os
+// import github.com/jphastings/recipes/utils
 ```
 
-The simple `Open` function is quickest for interacting with `.melarecipe` and `.melarecipes` files:
+`ParseRecipesFile` streams the recipes from a `.melarecipes` file as they're decoded:
 
-```go ExampleOpen
-recipes, err := mela.Open("fixtures/a+b.melarecipes")
+```go ExampleParseRecipesFile_readme
+events, _, err := mela.ParseRecipesFile("fixtures/a+b.melarecipes")
 if err != nil {
   log.Fatalf("A filesystem error: %v\n", err)
 }
 
-for i, r := range recipes {
-  fmt.Printf("Recipe #%d title: %s\n", i, r.Title)
+i := 0
+for e := range events {
+  if e.Err != nil {
+    log.Fatalf("A parsing error: %v\n", e.Err)
+  }
+  if e.Recipe != nil {
+    fmt.Printf("Recipe #%d title: %s\n", i, e.Recipe.Name())
+    i++
+  }
 }
 
 // Output:
@@ -52,18 +60,22 @@ _Note: the order of the recipes is defined on the structure of the underlying zi
 
 ISBNs can be set & parsed with the `SetBook` and `Book` methods:
 
-```go ExampleSetBook
-recipes, err := mela.Open("fixtures/a.melarecipe")
+```go ExampleRecipe_SetBook
+f, err := os.Open("fixtures/a.melarecipe")
 if err != nil {
   log.Fatalf("A filesystem error: %v\n", err)
 }
+defer f.Close()
 
-r := recipes[0]
+r, err := mela.ParseRecipeStream(f)
+if err != nil {
+  log.Fatalf("A parsing error: %v\n", err)
+}
 
 // Note: Setting the book details creates a new object with a URN based on a standardised form ISBN-13.
-setErr := r.SetBook("123456789X", recipecommon.MustParsePages("42"), 2)
+setErr := r.SetBook("123456789X", utils.MustParsePages("42"), 2)
 if setErr != nil {
-  log.Fatalf("Invalid Book details given: %v\n", err)
+  log.Fatalf("Invalid Book details given: %v\n", setErr)
 }
 
 fmt.Println("ID:", r.ID)

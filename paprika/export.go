@@ -9,11 +9,12 @@ import (
 
 // Export converts a Paprika recipe into the interchange format. It is the
 // inverse of ImportRecipe; fields the interchange format cannot represent (eg.
-// nutritional_info, source, rating, difficulty) are dropped.
+// nutritional_info, rating, difficulty) are dropped.
 func (r *Recipe) Export() (formats.InterchangeRecipe, error) {
 	ir := formats.NewInterchangeRecipe()
 	ir.ID = r.UID
 	ir.Title = r.Title
+	ir.Source = formats.Source{Name: r.Source, URI: r.SourceURL}
 	ir.Description = r.Description
 	ir.Notes = r.Notes
 	ir.Yield = r.Servings
